@@ -2,16 +2,16 @@
 __pycache__/
 *.py[cod]
 *$py.class
-.ruff_cache/
-.mypy_cache/
-.pytest_cache/
-.cache
+*.ruff_cache/
+*.mypy_cache/
+*.pytest_cache/
+*.cache
 
 # Coverage
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
+*.coverage
+*.coverage.*
+*.htmlcov/
+*.coverage.xml
 
 # Distribution / packaging
 build/
@@ -19,8 +19,8 @@ dist/
 *.egg-info/
 
 # Environments
-.env
-.venv/
+*.env
+*.venv/
 env/
 venv/
 
@@ -32,13 +32,13 @@ venv/
 !.vscode/*.code-snippets
 
 # PyCharm
-.idea/
+*.idea/
 
 # cspell
 cspell.json
 
 # Claude Code local settings (CLAUDE.md itself is tracked)
-.claude/
+*.claude/
 
 # OS
-.DS_Store
+*.DS_Store
