@@ -3,12 +3,15 @@ application postgresql db connection.
 """
 
 import os
+from pathlib import Path
 
 import dotenv
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-dotenv.load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+for env_file in sorted(PROJECT_ROOT.glob("*.env")):
+    dotenv.load_dotenv(env_file)
 
 
 class SbapiDbConnection:
