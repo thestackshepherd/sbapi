@@ -47,6 +47,11 @@ uv sync
 docker compose up
 ```
 
+Name your env file exactly `.env`, with nothing before the dot. The app's
+database connection will still pick up other names ending in `.env` (such as
+`db.env`) from the project root, but `docker compose` only reads `.env`
+automatically and would fall back to its default values.
+
 This starts a Postgres container, three replicas of the Flask app (via
 Gunicorn, on port 8080 inside the container; set `APP_REPLICAS` to change the
 count) and an nginx proxy published on host port 8080 (`PROXY_HOST_PORT`). The
