@@ -17,6 +17,10 @@ class CharacterRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
+    def create_character(self, character: Character) -> None:
+        """create a new character"""
+        self.session.add(character)
+
     def get_character_by_id(self, character_id: int) -> Character | None:
         """get a character by id"""
         return self.session.get(Character, character_id)

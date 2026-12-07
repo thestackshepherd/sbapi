@@ -7,8 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sbapi.app.models.sbapi_sqlalchemy_model_base import Base
 
 if TYPE_CHECKING:
-    from sbapi.app.models.sbapi_sqlalchemy_model_annotations import Citation
     from sbapi.app.models.sbapi_sqlalchemy_model_characters import Character
+    from sbapi.app.models.sbapi_sqlalchemy_model_citations import Citation
 
 
 class Quote(Base):
