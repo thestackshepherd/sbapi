@@ -401,14 +401,14 @@ def print_summary(results: dict[str, Counter]) -> None:
     print(f"{'total':<18}{total['added']:>7}{total['skipped']:>9}{total['warned']:>10}")
     if total["added"] == 0 and total["warned"] == 0:
         print(
-            "idempotent: nothing to add, every row already exists "
-            "(re-running populate changes nothing)"
+            "nothing to add, every row already exists "
+            "re-running populate changes nothing"
         )
     else:
         print(
-            f"idempotent: added {total['added']} new rows, skipped "
+            f"added {total['added']} new rows, skipped "
             f"{total['skipped']} that already existed "
-            "(re-running populate skips existing rows)"
+            "re-running populate skips existing rows"
         )
 
 
