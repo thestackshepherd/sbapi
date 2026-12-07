@@ -5,7 +5,11 @@ RUN mkdir -p /app
 WORKDIR /app
 
 COPY .python-version pyproject.toml uv.lock ./
-RUN pip install --no-cache-dir uv && uv sync --frozen --no-dev --no-install-project
+# uv gets its own venv so pip never installs into the system Python.
+RUN python -m venv /opt/uv \
+    && /opt/uv/bin/pip install --no-cache-dir 'uv>=0.12.3,<0.13' \
+    && ln -s /opt/uv/bin/uv /usr/local/bin/uv
+RUN uv sync --frozen --no-dev --no-install-project
 
 COPY README.md ./
 COPY src ./src

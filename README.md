@@ -36,7 +36,7 @@ src/sbapi/
       nginx/nginx.conf     # local reverse proxy: / -> web/, /api/ -> app replicas
       web/index.html       # placeholder frontend served at /
 Dockerfile
-sbapi-compose.yaml        # local Postgres + app replicas + nginx proxy
+compose.yaml              # local Postgres + app replicas + nginx proxy
 ```
 
 ## Local development
@@ -44,7 +44,7 @@ sbapi-compose.yaml        # local Postgres + app replicas + nginx proxy
 ```sh
 cp .envexample .env   # fill in DB credentials if you want non-default values
 uv sync
-docker compose -f sbapi-compose.yaml up
+docker compose up
 ```
 
 This starts a Postgres container, three replicas of the Flask app (via
@@ -57,12 +57,12 @@ and recreates every table, so after changing it you can re-run it against the
 running database instead of resetting the volume (this deletes all table data):
 
 ```sh
-docker compose -f sbapi-compose.yaml exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < src/sbapi/app/database/sbapi_devdb_schema.sql
 ```
 
 To start from a completely empty database, use
-`docker compose -f sbapi-compose.yaml down -v`.
+`docker compose down -v`.
 
 Check it is up (the app container also has a healthcheck on this):
 
