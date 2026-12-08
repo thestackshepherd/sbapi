@@ -1,10 +1,7 @@
 """
-SQLAlchemy repository for the citations table (numbered sources backing an
-entity's data).
-
-Wraps a Session handed in by the caller and never opens or commits one itself.
-Write methods flush so generated ids are available; the caller commits. See
-sbapi_sqlalchemy_repo_actors.py for the pattern.
+SQLAlchemy repository for the citations table.
+This repository contains the ORM queries for the citations table.
+Service layer commits and owns data manipulation & decides when to commit.
 """
 
 from sqlalchemy import select
@@ -21,26 +18,11 @@ class CitationRepository:
 
     # READ
     def get_citation_by_id(self, citation_id: int) -> Citation | None:
-        """Get a single citation by primary key.
-
-        Args:
-            citation_id: the citation's id.
-
-        Returns:
-            Citation | None: the matching citation, or None if no row has this id.
-        """
+        """Get a citation by id."""
         return self.session.get(Citation, citation_id)
 
     # READ
     def list_citation_by_id(self, limit: int = 10, offset: int = 0) -> list[Citation]:
-        """List a page of citations ordered by id.
-
-        Args:
-            limit: maximum number of citations to return.
-            offset: number of citations to skip before the page starts.
-
-        Returns:
-            list[Citation]: the page of citations; empty if the offset is past the end.
-        """
+        """List citations sorted by id, one page at a time."""
         statement = select(Citation).order_by(Citation.id).limit(limit).offset(offset)
         return list(self.session.scalars(statement))
