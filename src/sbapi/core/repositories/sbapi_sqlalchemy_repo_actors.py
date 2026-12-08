@@ -13,7 +13,7 @@ caller decides when to commit:
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from sbapi.app.models import Actor
+from sbapi.core.models import Actor
 
 
 class ActorRepository:

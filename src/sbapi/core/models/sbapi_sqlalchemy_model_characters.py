@@ -4,16 +4,16 @@ from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from sbapi.app.models.sbapi_sqlalchemy_model_base import Base
+from sbapi.core.models.sbapi_sqlalchemy_model_base import Base
 
 if TYPE_CHECKING:
-    from sbapi.app.models.sbapi_sqlalchemy_model_actors import CharacterActor
-    from sbapi.app.models.sbapi_sqlalchemy_model_citations import Citation
-    from sbapi.app.models.sbapi_sqlalchemy_model_items import Item
-    from sbapi.app.models.sbapi_sqlalchemy_model_planets import Planet
-    from sbapi.app.models.sbapi_sqlalchemy_model_quotes import Quote
-    from sbapi.app.models.sbapi_sqlalchemy_model_trivia import Trivia
-    from sbapi.app.models.sbapi_sqlalchemy_model_vehicles import VehicleCrew
+    from sbapi.core.models.sbapi_sqlalchemy_model_actors import CharacterActor
+    from sbapi.core.models.sbapi_sqlalchemy_model_citations import Citation
+    from sbapi.core.models.sbapi_sqlalchemy_model_items import Item
+    from sbapi.core.models.sbapi_sqlalchemy_model_planets import Planet
+    from sbapi.core.models.sbapi_sqlalchemy_model_quotes import Quote
+    from sbapi.core.models.sbapi_sqlalchemy_model_trivia import Trivia
+    from sbapi.core.models.sbapi_sqlalchemy_model_vehicles import VehicleCrew
 
 
 class Character(Base):

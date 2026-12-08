@@ -2,7 +2,7 @@
 sbapi scripts module.
 """
 
-from sbapi.app.scripts import (
+from sbapi.scripts import (
     database_populate_actors,
     database_populate_character_actors,
     database_populate_characters,

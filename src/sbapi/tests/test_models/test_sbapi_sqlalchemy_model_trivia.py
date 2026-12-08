@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from sbapi.app.models import Trivia
+from sbapi.core.models import Trivia
 
 # FK column -> fixture that provides a row of that entity
 TRIVIA_TARGETS = [

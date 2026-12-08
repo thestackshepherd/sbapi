@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
-from sbapi.app.models import Actor, Base, Character, Item, Planet, Quote, Vehicle
+from sbapi.core.models import Actor, Base, Character, Item, Planet, Quote, Vehicle
 
 
 def _emulate_postgres(dbapi_connection, _connection_record) -> None:

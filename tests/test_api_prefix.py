@@ -1,6 +1,6 @@
 import pytest
 
-from sbapi.app.main import create_app
+from sbapi.rest.main import create_app
 
 
 @pytest.fixture

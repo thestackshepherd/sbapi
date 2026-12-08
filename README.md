@@ -5,7 +5,7 @@ Spaceballs API (SBAPI) — a REST API for data from the 1987 film *Spaceballs*
 
 **Status:** early scaffolding. The Flask app, Postgres schema, and
 SQLAlchemy models are in place. Only `GET /api/health` and `GET /api/characters`
-are implemented; the other resources don't have routes yet.
+are implemented; the other resources' controllers are empty.
 
 ## Stack
 
@@ -19,25 +19,30 @@ are implemented; the other resources don't have routes yet.
 
 ```
 src/sbapi/
-  app/
-    main.py                    # Flask app factory
-    wsgi.py                    # Gunicorn entry point
+  core/                        # shared code used by rest, mcp and scripts
     database/
       connection.py            # SQLAlchemy engine setup
       sbapi_devdb_schema.sql   # dev schema: drops and recreates every table
       sbapi_prod_schema.sql    # production schema
       sbapidb_rebase.sql       # wipes the public schema entirely
     models/                    # SQLAlchemy models
-    repositories/              # database queries used by the routes
-    routes/                    # Flask blueprints (in progress)
-    scripts/                   # populate scripts (database_populate_*.py)
-  infra/                  # Terraform for AWS (state backend + bootstrap)
-    local/
-      nginx/nginx.conf     # local reverse proxy: / -> web/, /api/ -> app replicas
-      web/index.html       # placeholder frontend served at /
+    repositories/              # database queries
+  rest/                        # REST api
+    main.py                    # Flask app factory
+    wsgi.py                    # Gunicorn entry point
+    controllers/               # Flask blueprints, one per resource (in progress)
+  mcp/                         # MCP server (not built yet)
+  scripts/                     # populate scripts (database_populate_*.py)
+  infra/                       # Terraform for AWS (state backend + bootstrap)
+    local/nginx/nginx.conf     # local reverse proxy: / -> frontend/, /api/ -> app replicas
+frontend/
+  index.html                   # placeholder frontend served at /
 Dockerfile
-compose.yaml              # local Postgres + app replicas + nginx proxy
+compose.yaml                   # local Postgres + app replicas + nginx proxy
 ```
+
+`rest`, `mcp` and `scripts` may import from `core`. `core` never imports from
+them, and they don't import from each other.
 
 ## Local development
 
@@ -57,13 +62,13 @@ Gunicorn, on port 8080 inside the container; set `APP_REPLICAS` to change the
 count) and an nginx proxy published on host port 8080 (`PROXY_HOST_PORT`). The
 proxy serves the placeholder frontend at `/` and load-balances `/api/` across
 the app replicas; the app containers publish no host ports. On first start with an empty volume, Postgres loads
-`src/sbapi/app/database/sbapi_devdb_schema.sql` automatically. That file drops
+`src/sbapi/core/database/sbapi_devdb_schema.sql` automatically. That file drops
 and recreates every table, so after changing it you can re-run it against the
 running database instead of resetting the volume (this deletes all table data):
 
 ```sh
 docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-  < src/sbapi/app/database/sbapi_devdb_schema.sql
+  < src/sbapi/core/database/sbapi_devdb_schema.sql
 ```
 
 To start from a completely empty database, use
@@ -86,7 +91,7 @@ Data comes from the film itself (its credits and script) and reference sites suc
 as the [Spaceballs Wiki](https://spaceballs.fandom.com) (CC BY-SA 3.0). Values
 that can't be sourced are left null, never guessed.
 
-The tables are filled by `src/sbapi/app/scripts/database_populate_main.py`,
+The tables are filled by `src/sbapi/scripts/database_populate_main.py`,
 installed as a console command. The data it inserts lives in the sibling
 `database_populate_<table>.py` modules: `planets`, `actors`, `characters`,
 `vehicles`, `items`, `quotes`, `character_actors`, `vehicle_crew`, `trivia`,

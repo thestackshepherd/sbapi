@@ -8,7 +8,7 @@ sbapi_sqlalchemy_repo_actors.py for the pattern.
 
 from sqlalchemy.orm import Session
 
-from sbapi.app.models import Character
+from sbapi.core.models import Character
 
 
 class CharacterRepository:

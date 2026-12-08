@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from sbapi.app.models import Character, Citation, Item, Trivia
+from sbapi.core.models import Character, Citation, Item, Trivia
 
 ITEM_TYPES = ["weapon", "artifact", "tech", "merchandise", "other"]
 

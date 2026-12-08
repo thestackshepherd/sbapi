@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from sbapi.app.models import Character, Citation, Quote
+from sbapi.core.models import Character, Citation, Quote
 
 
 class TestQuote:

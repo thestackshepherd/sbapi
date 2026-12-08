@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from sbapi.app.models import Citation
+from sbapi.core.models import Citation
 
 # FK column -> fixture that provides a row of that entity
 CITATION_TARGETS = [

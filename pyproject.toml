@@ -24,8 +24,8 @@ dev = [
 ]
 
 [project.scripts]
-sbapi = "sbapi.app.wsgi:main"
-populate = "sbapi.app.scripts.database_populate_main:main"
+sbapi = "sbapi.rest.wsgi:main"
+populate = "sbapi.scripts.database_populate_main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]

@@ -1,7 +1,7 @@
 from flask import Blueprint, current_app, jsonify
 
-from sbapi.app.models import Character
-from sbapi.app.repositories.sbapi_sqlalchemy_repo_characters import CharacterRepository
+from sbapi.core.models import Character
+from sbapi.core.repositories.sbapi_sqlalchemy_repo_characters import CharacterRepository
 
 characters_bp = Blueprint("characters", __name__, url_prefix="/api/characters")
 

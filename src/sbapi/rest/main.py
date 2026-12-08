@@ -5,8 +5,8 @@ Entry point for SBAPI.
 from flask import Flask, jsonify
 from sqlalchemy import text
 
-from sbapi.app.database.connection import SbapiDbConnection
-from sbapi.app.routes.sbapi_flask_route_characters import characters_bp
+from sbapi.core.database.connection import SbapiDbConnection
+from sbapi.rest.controllers.sbapi_controller_characters import characters_bp
 
 
 def create_app() -> Flask:

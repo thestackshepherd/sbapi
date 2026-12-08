@@ -16,8 +16,8 @@ from collections import Counter
 
 from sqlalchemy import select
 
-from sbapi.app.database import SbapiDbConnection
-from sbapi.app.models import (
+from sbapi.core.database import SbapiDbConnection
+from sbapi.core.models import (
     Actor,
     Character,
     CharacterActor,
@@ -29,16 +29,16 @@ from sbapi.app.models import (
     Vehicle,
     VehicleCrew,
 )
-from sbapi.app.scripts.database_populate_actors import ACTORS
-from sbapi.app.scripts.database_populate_character_actors import CHARACTER_ACTORS
-from sbapi.app.scripts.database_populate_characters import CHARACTERS
-from sbapi.app.scripts.database_populate_citations import CITATIONS
-from sbapi.app.scripts.database_populate_items import ITEMS
-from sbapi.app.scripts.database_populate_planets import PLANETS
-from sbapi.app.scripts.database_populate_quotes import QUOTES
-from sbapi.app.scripts.database_populate_trivia import TRIVIA
-from sbapi.app.scripts.database_populate_vehicle_crew import VEHICLE_CREW
-from sbapi.app.scripts.database_populate_vehicles import VEHICLES
+from sbapi.scripts.database_populate_actors import ACTORS
+from sbapi.scripts.database_populate_character_actors import CHARACTER_ACTORS
+from sbapi.scripts.database_populate_characters import CHARACTERS
+from sbapi.scripts.database_populate_citations import CITATIONS
+from sbapi.scripts.database_populate_items import ITEMS
+from sbapi.scripts.database_populate_planets import PLANETS
+from sbapi.scripts.database_populate_quotes import QUOTES
+from sbapi.scripts.database_populate_trivia import TRIVIA
+from sbapi.scripts.database_populate_vehicle_crew import VEHICLE_CREW
+from sbapi.scripts.database_populate_vehicles import VEHICLES
 
 # natural key used in the data modules -> (lookup column, FK column it fills).
 # trivia and citations rows name exactly one of these.

@@ -17,10 +17,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from sbapi.app.models.sbapi_sqlalchemy_model_base import Base
+from sbapi.core.models.sbapi_sqlalchemy_model_base import Base
 
 if TYPE_CHECKING:
-    from sbapi.app.models.sbapi_sqlalchemy_model_characters import Character
+    from sbapi.core.models.sbapi_sqlalchemy_model_characters import Character
 
 
 class Actor(Base):

@@ -7,7 +7,7 @@ CHECK that exactly one is set.
 from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from sbapi.app.models.sbapi_sqlalchemy_model_base import Base
+from sbapi.core.models.sbapi_sqlalchemy_model_base import Base
 
 
 class Citation(Base):

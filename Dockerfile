@@ -17,4 +17,4 @@ RUN uv sync --frozen --no-dev
 
 EXPOSE 8080
 
-CMD ["uv", "run", "--no-sync", "gunicorn", "--bind", "0.0.0.0:8080", "sbapi.app.wsgi:app"]
+CMD ["uv", "run", "--no-sync", "gunicorn", "--bind", "0.0.0.0:8080", "sbapi.rest.wsgi:app"]

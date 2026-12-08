@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from sbapi.app.models import Actor, Character, CharacterActor
+from sbapi.core.models import Actor, Character, CharacterActor
 
 
 class TestActor:
