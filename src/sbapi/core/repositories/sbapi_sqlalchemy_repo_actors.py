@@ -58,7 +58,7 @@ class ActorRepository:
     # READ
     def list_actor_by_name(
         self, limit: int = 10, offset: int = 0
-    ) -> list[Actor] | None:
+    ) -> list[Actor]:
         """List a page of actors ordered by actor_name.
 
         Args:
@@ -74,7 +74,7 @@ class ActorRepository:
     # READ
     def list_actor_by_id(
         self, limit: int = 10, offset: int = 0
-        ) -> list[Actor] | None:
+        ) -> list[Actor]:
         """List a page of actors ordered by id.
 
         Args:

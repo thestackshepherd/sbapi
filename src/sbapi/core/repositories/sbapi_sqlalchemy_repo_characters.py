@@ -37,3 +37,40 @@ class CharacterRepository:
     def list_all(self) -> list[Character]:
         """list every character ordered by id"""
         return list(self.session.scalars(select(Character).order_by(Character.id)))
+
+    # READ
+    def list_character_by_name(
+        self, limit: int = 10, offset: int = 0
+    ) -> list[Character]:
+        """List a page of characters ordered by character_name.
+
+        Args:
+            limit: maximum number of characters to return.
+            offset: number of characters to skip before the page starts.
+
+        Returns:
+            list[Character]: the page of characters; empty if the offset is past the end.
+        """
+        statement = (
+            select(Character)
+            .order_by(Character.character_name, Character.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(self.session.scalars(statement))
+
+    # READ
+    def list_character_by_id(
+        self, limit: int = 10, offset: int = 0
+    ) -> list[Character]:
+        """List a page of characters ordered by id.
+
+        Args:
+            limit: maximum number of characters to return.
+            offset: number of characters to skip before the page starts.
+
+        Returns:
+            list[Character]: the page of characters; empty if the offset is past the end.
+        """
+        statement = select(Character).order_by(Character.id).limit(limit).offset(offset)
+        return list(self.session.scalars(statement))
