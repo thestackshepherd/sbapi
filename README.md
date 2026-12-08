@@ -19,26 +19,12 @@ are implemented; the other resources' controllers are empty.
 
 ```
 src/sbapi/
-  core/                        # shared code used by rest, mcp and scripts
-    database/
-      connection.py            # SQLAlchemy engine setup
-      sbapi_devdb_schema.sql   # dev schema: drops and recreates every table
-      sbapi_prod_schema.sql    # production schema
-      sbapidb_rebase.sql       # wipes the public schema entirely
-    models/                    # SQLAlchemy models
-    repositories/              # database queries
-  rest/                        # REST api
-    main.py                    # Flask app factory
-    wsgi.py                    # Gunicorn entry point
-    controllers/               # Flask blueprints, one per resource (in progress)
-  mcp/                         # MCP server (not built yet)
-  scripts/                     # populate scripts (database_populate_*.py)
-  infra/                       # Terraform for AWS (state backend + bootstrap)
-    local/nginx/nginx.conf     # local reverse proxy: / -> frontend/, /api/ -> app replicas
-frontend/
-  index.html                   # placeholder frontend served at /
-Dockerfile
-compose.yaml                   # local Postgres + app replicas + nginx proxy
+  core/       # shared database models, repositories, and services
+  rest/       # Flask REST API (controllers, app factory, Gunicorn entry)
+  mcp/        # MCP server (not built yet)
+  scripts/    # database populate scripts
+  infra/      # Terraform for AWS, plus local nginx reverse proxy config
+frontend/     # placeholder frontend served at /
 ```
 
 `rest`, `mcp` and `scripts` may import from `core`. `core` never imports from
