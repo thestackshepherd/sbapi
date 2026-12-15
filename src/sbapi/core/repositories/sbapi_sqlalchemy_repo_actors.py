@@ -18,42 +18,65 @@ class ActorRepository:
 
     # --- Read Method ---------
     def get_actor_by_id(self, actor_id: int) -> Actor | None:
-        """Get an actor by id."""
+        """Get an actor by id.
+
+        Queries the database for a single actor by its primary key.
+
+        Args:
+            actor_id (int): Id of the actor to retrieve.
+
+        Returns:
+            Actor | None: The matching actor, or None if no actor has that id.
+        """
         return self.session.get(Actor, actor_id)
 
-    # ---Read Method ---------
+    # --- Read Method ---------
     def get_actor_by_name(
         self, actor_name: str
         ) -> Actor | None:
-        """Get an actor by name, ignoring case and extra surrounding spaces."""
+        """Get an actor by name, ignoring case and extra surrounding spaces.
+
+        Queries the database for an actor whose name matches the given
+        name after trimming surrounding spaces and ignoring case.
+
+        Args:
+            actor_name (str): Name of the actor to retrieve.
+
+        Returns:
+            Actor | None: The matching actor, or None if no actor has that name.
+        """
         return self.session.scalar(
             select(Actor).where(
                 func.lower(Actor.actor_name) == actor_name.strip().lower()
             )
         )
 
-    # ---Read Method --------- 
+    # --- Read Method ---------
     def list_actor_by_name(
         self, limit: int = 10, offset: int = 0
     ) -> list[Actor]:
         """List actors sorted by name, one page at a time.
 
-        Queries the database for an actor by name returning
+        Queries the database for actors ordered by name returning
         a list of retrieved actors.
+
         Args:
             limit (int, optional): Number of actors to return. Defaults to 10.
-            offset: Number of actors to skip from the beginning. Defaults to 0.
-            """
+            offset (int, optional): Number of actors to skip from the beginning. Defaults to 0.
+
+        Returns:
+            list[Actor]: List of actors.
+        """
         statement = select(Actor).order_by(Actor.actor_name).limit(limit).offset(offset)
         return list(self.session.scalars(statement))
 
-    # ---Read Method ---------
+    # --- Read Method ---------
     def list_actor_by_id(
         self, limit: int = 10, offset: int = 0
         ) -> list[Actor]:
         """List actors sorted by id, one page at a time.
 
-        Queries the database for an actor by id returning
+        Queries the database for actors ordered by id returning
         a list of retrieved actors.
 
         Args:

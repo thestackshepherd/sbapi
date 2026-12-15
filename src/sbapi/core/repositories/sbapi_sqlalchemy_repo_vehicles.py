@@ -11,12 +11,12 @@ from sbapi.core.models import Vehicle
 
 
 class VehicleRepository:
-    """database queries for the vehicles table"""
+    """Database queries for the vehicles table"""
 
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    # READ
+    # --- Read Method ---------
     def get_vehicle_by_id(self, vehicle_id: int) -> Vehicle | None:
         """Get a vehicle by id.
 
@@ -30,7 +30,7 @@ class VehicleRepository:
         """
         return self.session.get(Vehicle, vehicle_id)
 
-    # READ
+    # --- Read Method ---------
     def get_vehicle_by_name(self, vehicle_name: str) -> Vehicle | None:
         """Get a vehicle by name, ignoring case and extra surrounding spaces.
 
@@ -51,7 +51,7 @@ class VehicleRepository:
             .limit(1)
         )
 
-    # READ
+    # --- Read Method ---------
     def list_vehicle_by_name(self, limit: int = 10, offset: int = 0) -> list[Vehicle]:
         """List vehicles sorted by name, one page at a time.
 
@@ -68,7 +68,7 @@ class VehicleRepository:
         statement = select(Vehicle).order_by(Vehicle.vehicle_name, Vehicle.id).limit(limit).offset(offset)
         return list(self.session.scalars(statement))
 
-    # READ
+    # --- Read Method ---------
     def list_vehicle_by_id(self, limit: int = 10, offset: int = 0) -> list[Vehicle]:
         """List vehicles sorted by id, one page at a time.
 
@@ -85,9 +85,117 @@ class VehicleRepository:
         statement = select(Vehicle).order_by(Vehicle.id).limit(limit).offset(offset)
         return list(self.session.scalars(statement))
 
+    # --- Create Method ---------
+    def create_vehicle(
+        self,
+        vehicle_name: str,
+        *,
+        vehicle_type: str | None = None,
+        description: str | None = None,
+        parody_of: str | None = None,
+        image_url: str | None = None,
+        source_url: str | None = None,
+    ) -> Vehicle:
+        """Create a vehicle.
+
+        Adds a new vehicle with the given fields to the session. Extra
+        surrounding spaces are trimmed from the name. The service layer
+        decides when to commit, and the id is set once it does.
+
+        Args:
+            vehicle_name (str): Name of the vehicle to create.
+            vehicle_type (str, optional): Kind of vehicle. Defaults to None.
+            description (str, optional): Description of the vehicle. Defaults to None.
+            parody_of (str, optional): What the vehicle parodies. Defaults to None.
+            image_url (str, optional): URL of an image of the vehicle. Defaults to None.
+            source_url (str, optional): URL of the source for the vehicle's data. Defaults to None.
+
+        Returns:
+            Vehicle: The new vehicle.
+        """
+        new_vehicle = Vehicle(
+            vehicle_name=vehicle_name.strip(),
+            vehicle_type=vehicle_type,
+            description=description,
+            parody_of=parody_of,
+            image_url=image_url,
+            source_url=source_url,
+        )
+        self.session.add(new_vehicle)
+        return new_vehicle
+
+    # --- Update Method ---------
+    def update_vehicle_by_id(
+        self,
+        vehicle_id: int,
+        *,
+        vehicle_name: str | None = None,
+        vehicle_type: str | None = None,
+        description: str | None = None,
+        parody_of: str | None = None,
+        image_url: str | None = None,
+        source_url: str | None = None,
+    ) -> Vehicle | None:
+        """Update a vehicle by id.
+
+        Finds the vehicle with the given id and changes only the fields
+        that are passed, in place, so its id and links are kept. Fields
+        left as None are not changed, so a field can't be cleared here.
+        Extra surrounding spaces are trimmed from the name. The service
+        layer decides when to commit.
+
+        Args:
+            vehicle_id (int): Id of the vehicle to update.
+            vehicle_name (str, optional): New name for the vehicle. Defaults to None.
+            vehicle_type (str, optional): New kind of vehicle. Defaults to None.
+            description (str, optional): New description of the vehicle. Defaults to None.
+            parody_of (str, optional): New parody target of the vehicle. Defaults to None.
+            image_url (str, optional): New image URL for the vehicle. Defaults to None.
+            source_url (str, optional): New source URL for the vehicle's data. Defaults to None.
+
+        Returns:
+            Vehicle | None: The updated vehicle, or None if no vehicle has that id.
+        """
+        vehicle = self.session.get(Vehicle, vehicle_id)
+        if vehicle is None:
+            return None
+        if vehicle_name is not None:
+            vehicle.vehicle_name = vehicle_name.strip()
+        changes = {
+            "vehicle_type": vehicle_type,
+            "description": description,
+            "parody_of": parody_of,
+            "image_url": image_url,
+            "source_url": source_url,
+        }
+        for field, value in changes.items():
+            if value is not None:
+                setattr(vehicle, field, value)
+        return vehicle
+
+    # --- Delete Method ---------
+    def delete_vehicle_by_id(self, vehicle_id: int) -> Vehicle | None:
+        """Delete a vehicle by id.
+
+        Finds the vehicle with the given id and marks it for deletion. When
+        the service layer commits, the database also deletes the vehicle's
+        crew roles, citations and trivia through ON DELETE CASCADE.
+
+        Args:
+            vehicle_id (int): Id of the vehicle to delete.
+
+        Returns:
+            Vehicle | None: The deleted vehicle, or None if no vehicle has that id.
+        """
+        vehicle = self.session.get(Vehicle, vehicle_id)
+        if vehicle is None:
+            return None
+        self.session.delete(vehicle)
+        return vehicle
+
 
 class VehicleCrewRepository:
-    """database queries for the vehicle_crew table"""
+    """Database queries for the vehicle_crew table"""
 
     def __init__(self, session: Session) -> None:
         self.session = session

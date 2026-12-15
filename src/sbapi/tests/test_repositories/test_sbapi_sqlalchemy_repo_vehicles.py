@@ -30,3 +30,28 @@ def test_list_vehicle_by_name_and_id_paginate(session, vehicle):
     assert repo.list_vehicle_by_id() == [vehicle, a, z]
     assert repo.list_vehicle_by_id(limit=2, offset=2) == [z]
     assert repo.list_vehicle_by_id(offset=10) == []
+
+
+def test_create_update_delete_vehicle(session, vehicle, character):
+    from sbapi.core.models import VehicleCrew
+
+    repo = VehicleRepository(session)
+    created = repo.create_vehicle("  Spaceball One ", vehicle_type="ship")
+    session.commit()
+    assert created.id is not None
+    assert created.vehicle_name == "Spaceball One"
+
+    updated = repo.update_vehicle_by_id(created.id, description="d")
+    session.commit()
+    assert updated is created
+    assert created.description == "d"
+    assert created.vehicle_type == "ship"  # untouched fields are kept
+    assert repo.update_vehicle_by_id(9999, description="d") is None
+
+    session.add(VehicleCrew(vehicle_id=vehicle.id, character_id=character.id))
+    session.commit()
+    assert repo.delete_vehicle_by_id(vehicle.id) is vehicle
+    session.commit()
+    assert repo.get_vehicle_by_id(vehicle.id) is None
+    assert session.query(VehicleCrew).count() == 0  # ON DELETE CASCADE
+    assert repo.delete_vehicle_by_id(9999) is None
