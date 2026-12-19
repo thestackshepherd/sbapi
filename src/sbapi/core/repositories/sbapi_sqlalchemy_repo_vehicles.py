@@ -7,7 +7,7 @@ Service layer commits and owns data manipulation & decides when to commit.
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from sbapi.core.models import Vehicle
+from sbapi.core.models import Vehicle, VehicleCrew
 
 
 class VehicleRepository:
@@ -199,3 +199,117 @@ class VehicleCrewRepository:
 
     def __init__(self, session: Session) -> None:
         self.session = session
+
+    # --- Read Method ---------
+    def get_vehicle_crew_by_id(
+        self, vehicle_id: int, character_id: int
+    ) -> VehicleCrew | None:
+        """Get a crew role by vehicle id and character id.
+
+        Queries the database for a single crew role by its primary key,
+        which is the vehicle and character pair.
+
+        Args:
+            vehicle_id (int): Id of the vehicle.
+            character_id (int): Id of the crew member.
+
+        Returns:
+            VehicleCrew | None: The matching crew role, or None if that pair has none.
+        """
+        return self.session.get(VehicleCrew, (vehicle_id, character_id))
+
+    # --- Read Method ---------
+    def list_vehicle_crew_by_id(
+        self, limit: int = 10, offset: int = 0
+    ) -> list[VehicleCrew]:
+        """List crew roles sorted by vehicle id then character id, one page at a time.
+
+        Queries the database for crew roles ordered by their primary key
+        returning a list of retrieved crew roles.
+
+        Args:
+            limit (int, optional): Number of crew roles to return. Defaults to 10.
+            offset (int, optional): Number of crew roles to skip from the beginning. Defaults to 0.
+
+        Returns:
+            list[VehicleCrew]: List of crew roles.
+        """
+        statement = (
+            select(VehicleCrew)
+            .order_by(VehicleCrew.vehicle_id, VehicleCrew.character_id)
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(self.session.scalars(statement))
+
+    # --- Create Method ---------
+    def create_vehicle_crew(
+        self, vehicle_id: int, character_id: int, *, crew_role: str | None = None
+    ) -> VehicleCrew:
+        """Add a character to a vehicle's crew.
+
+        Adds a new crew role with the given fields to the session. The
+        database allows one role per vehicle and character pair. The
+        service layer decides when to commit.
+
+        Args:
+            vehicle_id (int): Id of the vehicle.
+            character_id (int): Id of the crew member.
+            crew_role (str, optional): Role aboard the vehicle, e.g. pilot. Defaults to None.
+
+        Returns:
+            VehicleCrew: The new crew role.
+        """
+        new_crew = VehicleCrew(
+            vehicle_id=vehicle_id, character_id=character_id, crew_role=crew_role
+        )
+        self.session.add(new_crew)
+        return new_crew
+
+    # --- Update Method ---------
+    def update_vehicle_crew_by_id(
+        self, vehicle_id: int, character_id: int, *, crew_role: str | None = None
+    ) -> VehicleCrew | None:
+        """Update a crew role by vehicle id and character id.
+
+        Finds the crew role for the given pair and changes it in place. A
+        role left as None is not changed, so it can't be cleared here. The
+        service layer decides when to commit.
+
+        Args:
+            vehicle_id (int): Id of the vehicle.
+            character_id (int): Id of the crew member.
+            crew_role (str, optional): New role aboard the vehicle. Defaults to None.
+
+        Returns:
+            VehicleCrew | None: The updated crew role, or None if that pair has none.
+        """
+        crew = self.session.get(VehicleCrew, (vehicle_id, character_id))
+        if crew is None:
+            return None
+        if crew_role is not None:
+            crew.crew_role = crew_role
+        return crew
+
+    # --- Delete Method ---------
+    def delete_vehicle_crew_by_id(
+        self, vehicle_id: int, character_id: int
+    ) -> VehicleCrew | None:
+        """Delete a crew role by vehicle id and character id.
+
+        Finds the crew role for the given pair and marks it for deletion.
+        The vehicle and the character are kept. The service layer decides
+        when to commit.
+
+        Args:
+            vehicle_id (int): Id of the vehicle.
+            character_id (int): Id of the crew member.
+
+        Returns:
+            VehicleCrew | None: The deleted crew role, or None if that pair has none.
+        """
+        crew = self.session.get(VehicleCrew, (vehicle_id, character_id))
+        if crew is None:
+            return None
+        self.session.delete(crew)
+        return crew

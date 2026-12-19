@@ -3,9 +3,35 @@
 Spaceballs API (SBAPI) — a REST API for data from the 1987 film *Spaceballs*
 (characters, planets, vehicles, quotes, and more).
 
-**Status:** early scaffolding. The Flask app, Postgres schema, and
-SQLAlchemy models are in place. Only `GET /api/health` and `GET /api/characters`
-are implemented; the other resources' controllers are empty.
+**Status:** every table can be read and written over REST (see
+[Endpoints](#endpoints)). There is no authentication yet, so don't expose the
+write methods publicly. The MCP server isn't built.
+
+## Endpoints
+
+| Resource | Path |
+|---|---|
+| Actors | `/api/actors` |
+| Characters | `/api/characters` |
+| Planets | `/api/planets` |
+| Vehicles | `/api/vehicles` |
+| Items | `/api/items` |
+| Quotes | `/api/quotes` |
+| Trivia | `/api/trivia` |
+| Citations | `/api/citations` |
+| Who played whom | `/api/character-actors` |
+| Who crews what | `/api/vehicle-crew` |
+
+Each one supports `GET` and `POST` on the path, and `GET`, `PATCH` and `DELETE`
+on `/<id>`. Vehicle crew rows have no id of their own, so they use
+`/<vehicle_id>/<character_id>`.
+
+- Lists return 10 rows by default. Use `?limit=` (1 to 100) and `?offset=`.
+- `PATCH` changes only the fields you send, and can't set a field to null.
+- Errors are JSON: `{"error": "..."}`. Bad input is a 400, a missing row a 404,
+  and a duplicate or broken link a 409.
+
+`GET /api/health` reports whether the database is reachable.
 
 ## Stack
 
@@ -101,7 +127,18 @@ already exists, trivia and citations when the same text is already attached to
 the same row, and a row whose referenced character, actor, vehicle, or item
 is missing is skipped with a printed warning.
 
-Tests: `uv run pytest`.
+## Tests
+
+```sh
+uv run pytest                      # everything; needs Docker running
+uv run pytest -m "not postgres"    # SQLite only; no Docker needed
+```
+
+Database tests run twice: on in-memory SQLite, and on a throwaway Postgres
+container that [Testcontainers](https://testcontainers.com) starts, loads with
+`sbapi_devdb_schema.sql`, and removes afterwards. They never touch the
+`docker compose` database. GitHub Actions runs them on every pull request and on
+pushes to `main`, and also checks that the Docker image builds and serves requests.
 
 ## Deployment
 
