@@ -76,21 +76,25 @@ proxy serves the placeholder frontend at `/` and load-balances `/api/` across
 the app replicas; the app containers publish no host ports. On first start with an empty volume, Postgres loads
 `src/sbapi/core/database/sbapi_devdb_schema.sql` automatically. That file drops
 and recreates every table, so after changing it you can re-run it against the
-running database instead of resetting the volume (this deletes all table data):
+running database instead of resetting the volume (this deletes all table data;
+run `docker compose up` again to reload it):
 
 ```sh
 docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < src/sbapi/core/database/sbapi_devdb_schema.sql
 ```
 
-To start from a completely empty database, use
-`docker compose down -v`.
+A one-off `populate` container then loads the data and exits, and the app starts
+once it has finished (see [Loading data](#loading-data)).
+
+To start over with a fresh database, use `docker compose down -v`, which deletes
+the volume and everything in it, then `docker compose up`.
 
 Check it is up (the app container also has a healthcheck on this):
 
 ```sh
 curl localhost:8080/api/health        # {"status":"ok"} once the DB is reachable
-curl localhost:8080/api/characters    # [] until data is loaded
+curl localhost:8080/api/characters    # the first 10 characters
 ```
 
 Postgres is published on `127.0.0.1` only, at `DB_HOST_PORT` (default 5432).
@@ -110,7 +114,11 @@ installed as a console command. The data it inserts lives in the sibling
 and `citations`. Link and annotation rows (character_actors, vehicle_crew,
 trivia, citations, item owners, quote speakers) name the rows they point at
 (e.g. `"character_name": "Lone Starr"`), and the ids are looked up when the
-row is inserted. Run it from the repo root so `.env` is found:
+row is inserted.
+
+`docker compose up` runs it on every start. After changing the data, rebuild with
+`docker compose up --build`, or run it yourself from the repo root so `.env` is
+found:
 
 ```sh
 uv run populate   # inserts planets, actors, characters, vehicles, items, quotes,
@@ -118,7 +126,7 @@ uv run populate   # inserts planets, actors, characters, vehicles, items, quotes
 ```
 
 The tables must already exist (see [Local development](#local-development)).
-`populate` runs on your machine and connects to the database directly over the
+Run this way, `populate` runs on your machine and connects to the database directly over the
 loopback port (`DATABASE_HOST=localhost`, `DATABASE_PORT` = `DB_HOST_PORT`),
 not through the proxy.
 The scripts are safe to re-run: a row whose name is already in the table is
