@@ -31,7 +31,8 @@ jobs:
       - name: Check the API answers through the proxy
         run: |
           curl --fail --silent --show-error --retry 5 --retry-all-errors localhost:8080/api/health
-          curl --fail --silent --show-error localhost:8080/api/characters
+          # --exit-status fails the step if populate loaded nothing.
+          curl --fail --silent --show-error localhost:8080/api/characters | jq --exit-status 'length > 0'
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
