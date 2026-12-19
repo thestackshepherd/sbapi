@@ -21,6 +21,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.3",
+    "ruff>=0.17.8",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [project.scripts]
@@ -30,6 +32,12 @@ populate = "sbapi.scripts.database_populate_main:main"
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["src/sbapi/tests"]
+markers = [
+    "postgres: runs against a Postgres container, so it needs Docker",
+]
 
 [tool.ruff]
 src = ["src"]
