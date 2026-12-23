@@ -1,5 +1,5 @@
 from sbapi.core.models import Vehicle
-from sbapi.core.repositories import VehicleRepository
+from sbapi.core.repositories import VehicleCrewRepository, VehicleRepository
 
 
 def _add(session, name):
@@ -55,3 +55,48 @@ def test_create_update_delete_vehicle(session, vehicle, character):
     assert repo.get_vehicle_by_id(vehicle.id) is None
     assert session.query(VehicleCrew).count() == 0  # ON DELETE CASCADE
     assert repo.delete_vehicle_by_id(9999) is None
+
+
+def test_create_and_get_vehicle_crew(session, vehicle, character):
+    repo = VehicleCrewRepository(session)
+    crew = repo.create_vehicle_crew(vehicle.id, character.id, crew_role="pilot")
+    session.commit()
+    assert repo.get_vehicle_crew_by_id(vehicle.id, character.id) is crew
+    assert crew.crew_role == "pilot"
+    assert repo.get_vehicle_crew_by_id(vehicle.id, 9999) is None
+
+
+def test_list_vehicle_crew_by_id_paginates(session, vehicle, character):
+    repo = VehicleCrewRepository(session)
+    other = Vehicle(vehicle_name="Spaceball One")
+    session.add(other)
+    session.commit()
+    second = repo.create_vehicle_crew(other.id, character.id)
+    first = repo.create_vehicle_crew(vehicle.id, character.id)
+    session.commit()
+    assert repo.list_vehicle_crew_by_id() == [first, second]
+    assert repo.list_vehicle_crew_by_id(limit=1, offset=1) == [second]
+
+
+def test_update_vehicle_crew_changes_role(session, vehicle, character):
+    repo = VehicleCrewRepository(session)
+    crew = repo.create_vehicle_crew(vehicle.id, character.id, crew_role="pilot")
+    session.commit()
+    updated = repo.update_vehicle_crew_by_id(
+        vehicle.id, character.id, crew_role="captain"
+    )
+    session.commit()
+    assert updated is crew
+    assert crew.crew_role == "captain"
+    assert repo.update_vehicle_crew_by_id(9999, 9999, crew_role="x") is None
+
+
+def test_delete_vehicle_crew_keeps_vehicle(session, vehicle, character):
+    repo = VehicleCrewRepository(session)
+    crew = repo.create_vehicle_crew(vehicle.id, character.id)
+    session.commit()
+    assert repo.delete_vehicle_crew_by_id(vehicle.id, character.id) is crew
+    session.commit()
+    assert repo.get_vehicle_crew_by_id(vehicle.id, character.id) is None
+    assert session.get(Vehicle, vehicle.id) is vehicle
+    assert repo.delete_vehicle_crew_by_id(9999, 9999) is None

@@ -54,7 +54,9 @@ class SbapiDbConnection:
             database=self.db_name,
         )
         self.engine = create_engine(self.pgurl)
-        self._sessionmaker = sessionmaker(bind=self.engine)
+        # Services return rows after committing and closing their session, so the
+        # rows must keep their loaded values instead of expiring on commit.
+        self._sessionmaker = sessionmaker(bind=self.engine, expire_on_commit=False)
 
     def get_session(self) -> Session:
         """

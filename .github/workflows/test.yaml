@@ -1,0 +1,38 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run ruff check src
+      # Testcontainers starts its own Postgres using the runner's Docker.
+      - run: uv run pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Fails if any container doesn't become healthy.
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Check the API answers through the proxy
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors localhost:8080/api/health
+          # --exit-status fails the step if populate loaded nothing.
+          curl --fail --silent --show-error localhost:8080/api/characters | jq --exit-status 'length > 0'
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
