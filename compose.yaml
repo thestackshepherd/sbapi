@@ -22,12 +22,15 @@ services:
       timeout: 5s
       retries: 10
 
-  app:
-    build:
+  # Loads the Spaceballs data, then exits. Rows that already exist are skipped, so
+  # it is safe to run on every start.
+  populate:
+    build: &app-build
       context: .
       dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
+    command: ["uv", "run", "--no-sync", "populate"]
+    restart: "no"
+    environment: &app-environment
       DATABASE_DRIVER: ${DATABASE_DRIVER:-postgresql+psycopg}
       DATABASE_USERNAME: ${DATABASE_USERNAME:-postgres}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-postgres}
@@ -35,11 +38,21 @@ services:
       DATABASE_PORT: 5432
       DATABASE_NAME: ${DATABASE_NAME:-sbapi_dev_db}
       FORWARDED_ALLOW_IPS: "*"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: *app-build
+    restart: unless-stopped
+    environment: *app-environment
     deploy:
       replicas: ${APP_REPLICAS:-3}
     depends_on:
       db:
         condition: service_healthy
+      populate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [

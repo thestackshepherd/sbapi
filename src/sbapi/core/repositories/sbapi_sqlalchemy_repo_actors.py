@@ -1,13 +1,13 @@
 """
-SQLAlchemy repository for the actors table.
-This repository contains the ORM queries for the actors table.
+SQLAlchemy repository for the actors and character_actors tables.
+This repository contains the ORM queries for the actors and character_actors tables.
 Service layer commits and owns data manipulation & decides when to commit.
 """
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from sbapi.core.models import Actor
+from sbapi.core.models import Actor, CharacterActor
 
 
 class ActorRepository:
@@ -155,3 +155,136 @@ class ActorRepository:
             return None
         self.session.delete(actor)
         return actor
+
+
+class CharacterActorRepository:
+    """Database queries for the character_actors table"""
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    # --- Read Method ---------
+    def get_character_actor_by_id(self, character_actor_id: int) -> CharacterActor | None:
+        """Get a character-actor link by id.
+
+        Queries the database for a single link by its primary key.
+
+        Args:
+            character_actor_id (int): Id of the link to retrieve.
+
+        Returns:
+            CharacterActor | None: The matching link, or None if no link has that id.
+        """
+        return self.session.get(CharacterActor, character_actor_id)
+
+    # --- Read Method ---------
+    def list_character_actor_by_id(
+        self, limit: int = 10, offset: int = 0
+    ) -> list[CharacterActor]:
+        """List character-actor links sorted by id, one page at a time.
+
+        Queries the database for links ordered by id returning
+        a list of retrieved links.
+
+        Args:
+            limit (int, optional): Number of links to return. Defaults to 10.
+            offset (int, optional): Number of links to skip from the beginning. Defaults to 0.
+
+        Returns:
+            list[CharacterActor]: List of links.
+        """
+        statement = (
+            select(CharacterActor).order_by(CharacterActor.id).limit(limit).offset(offset)
+        )
+        return list(self.session.scalars(statement))
+
+    # --- Create Method ---------
+    def create_character_actor(
+        self,
+        character_id: int,
+        actor_id: int,
+        *,
+        credit_type: str | None = None,
+        notes: str | None = None,
+    ) -> CharacterActor:
+        """Link a character to an actor who played or voiced them.
+
+        Adds a new link with the given fields to the session. The database
+        allows one link per character and actor pair. The service layer
+        decides when to commit, and the id is set once it does.
+
+        Args:
+            character_id (int): Id of the character.
+            actor_id (int): Id of the actor.
+            credit_type (str, optional): Kind of credit: live_action or voice. Defaults to None.
+            notes (str, optional): Notes about the credit. Defaults to None.
+
+        Returns:
+            CharacterActor: The new link.
+        """
+        new_link = CharacterActor(
+            character_id=character_id,
+            actor_id=actor_id,
+            credit_type=credit_type,
+            notes=notes,
+        )
+        self.session.add(new_link)
+        return new_link
+
+    # --- Update Method ---------
+    def update_character_actor_by_id(
+        self,
+        character_actor_id: int,
+        *,
+        credit_type: str | None = None,
+        notes: str | None = None,
+    ) -> CharacterActor | None:
+        """Update a character-actor link by id.
+
+        Finds the link with the given id and changes only the fields that
+        are passed, in place. Fields left as None are not changed, so a
+        field can't be cleared here. The character and actor can't be
+        changed here either; delete the link and create a new one. The
+        service layer decides when to commit.
+
+        Args:
+            character_actor_id (int): Id of the link to update.
+            credit_type (str, optional): New kind of credit: live_action or voice. Defaults to None.
+            notes (str, optional): New notes about the credit. Defaults to None.
+
+        Returns:
+            CharacterActor | None: The updated link, or None if no link has that id.
+        """
+        link = self.session.get(CharacterActor, character_actor_id)
+        if link is None:
+            return None
+        changes = {
+            "credit_type": credit_type,
+            "notes": notes,
+        }
+        for field, value in changes.items():
+            if value is not None:
+                setattr(link, field, value)
+        return link
+
+    # --- Delete Method ---------
+    def delete_character_actor_by_id(
+        self, character_actor_id: int
+    ) -> CharacterActor | None:
+        """Delete a character-actor link by id.
+
+        Finds the link with the given id and marks it for deletion. The
+        character and the actor are kept. The service layer decides when
+        to commit.
+
+        Args:
+            character_actor_id (int): Id of the link to delete.
+
+        Returns:
+            CharacterActor | None: The deleted link, or None if no link has that id.
+        """
+        link = self.session.get(CharacterActor, character_actor_id)
+        if link is None:
+            return None
+        self.session.delete(link)
+        return link
