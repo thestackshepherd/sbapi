@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Citation
 from sbapi.core.services import CitationService
@@ -50,29 +50,29 @@ def serialize_citation(citation: Citation) -> dict:
 
 
 @citations_bp.get("")
-def list_citations():
+def list_citations() -> Response:
     rows = _service().list_citations(**page_args())
     return jsonify([serialize_citation(row) for row in rows])
 
 
 @citations_bp.get("/<int:citation_id>")
-def get_citation(citation_id: int):
+def get_citation(citation_id: int) -> Response:
     return jsonify(serialize_citation(found(_service().get_citation(citation_id))))
 
 
 @citations_bp.post("")
-def create_citation():
+def create_citation() -> tuple[Response, int]:
     body = create_body(CITATION_FIELDS, required=("citation_number", "source_text"))
     return jsonify(serialize_citation(_service().create_citation(**body))), 201
 
 
 @citations_bp.patch("/<int:citation_id>")
-def update_citation(citation_id: int):
+def update_citation(citation_id: int) -> Response:
     changes = update_body(CITATION_UPDATE_FIELDS)
     return jsonify(serialize_citation(found(_service().update_citation(citation_id, **changes))))
 
 
 @citations_bp.delete("/<int:citation_id>")
-def delete_citation(citation_id: int):
+def delete_citation(citation_id: int) -> tuple[str, int]:
     found(_service().delete_citation(citation_id))
     return "", 204

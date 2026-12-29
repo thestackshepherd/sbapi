@@ -1,0 +1,40 @@
+info:
+  name: POST setup vehicle for vehicle-crew
+  type: http
+  seq: 6
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/vehicles"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle_name": "Bruno Crew Vehicle {{$timestamp}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("crewVehicleId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

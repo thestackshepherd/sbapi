@@ -1,0 +1,31 @@
+info:
+  name: GET created planets
+  type: http
+  seq: 7
+  tags:
+    - read
+    - write
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/planets/{{planetId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the row created in this folder", function() {
+          expect(res.body.id).to.equal(Number(bru.getVar("planetId")));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

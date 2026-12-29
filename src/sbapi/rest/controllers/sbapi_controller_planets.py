@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Planet
 from sbapi.core.services import PlanetService
@@ -44,29 +44,29 @@ def serialize_planet(planet: Planet) -> dict:
 
 
 @planets_bp.get("")
-def list_planets():
+def list_planets() -> Response:
     rows = _service().list_planets(**page_args())
     return jsonify([serialize_planet(row) for row in rows])
 
 
 @planets_bp.get("/<int:planet_id>")
-def get_planet(planet_id: int):
+def get_planet(planet_id: int) -> Response:
     return jsonify(serialize_planet(found(_service().get_planet(planet_id))))
 
 
 @planets_bp.post("")
-def create_planet():
+def create_planet() -> tuple[Response, int]:
     body = create_body(PLANET_FIELDS, required=("name",))
     return jsonify(serialize_planet(_service().create_planet(**body))), 201
 
 
 @planets_bp.patch("/<int:planet_id>")
-def update_planet(planet_id: int):
+def update_planet(planet_id: int) -> Response:
     changes = update_body(PLANET_FIELDS)
     return jsonify(serialize_planet(found(_service().update_planet(planet_id, **changes))))
 
 
 @planets_bp.delete("/<int:planet_id>")
-def delete_planet(planet_id: int):
+def delete_planet(planet_id: int) -> tuple[str, int]:
     found(_service().delete_planet(planet_id))
     return "", 204

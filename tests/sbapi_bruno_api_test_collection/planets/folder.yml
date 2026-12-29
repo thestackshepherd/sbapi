@@ -1,0 +1,8 @@
+info:
+  name: Planets
+  type: folder
+  seq: 4
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/planets`. Run the folder in order: create, read, patch, and delete a throwaway row.

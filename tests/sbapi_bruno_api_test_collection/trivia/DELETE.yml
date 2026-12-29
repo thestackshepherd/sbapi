@@ -1,0 +1,31 @@
+info:
+  name: DELETE trivia
+  type: http
+  seq: 10
+  tags:
+    - write
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/trivia/{{triviaId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 204", function() {
+          expect(res.status).to.equal(204);
+        });
+
+        test("returns an empty body", function() {
+          const body = res.getBody();
+          expect(body === "" || body === null || body === undefined || (typeof body === "object" && Object.keys(body).length === 0)).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

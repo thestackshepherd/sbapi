@@ -1,0 +1,31 @@
+info:
+  name: GET citations after patch
+  type: http
+  seq: 9
+  tags:
+    - read
+    - write
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/citations/{{citationId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("persists the patched field", function() {
+          expect(res.body.source_text).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

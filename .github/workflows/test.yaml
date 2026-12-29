@@ -15,15 +15,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked
-      - run: uv run ruff check src
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-build
+      - run: uv run ruff check src --no-build
       # Testcontainers starts its own Postgres using the runner's Docker.
-      - run: uv run pytest -q
+      - run: uv run pytest -q --no-build -vv
 
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       # Fails if any container doesn't become healthy.
@@ -33,6 +33,14 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-all-errors localhost:8080/api/health
           # --exit-status fails the step if populate loaded nothing.
           curl --fail --silent --show-error localhost:8080/api/characters | jq --exit-status 'length > 0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Pinned version, and --ignore-scripts so package install hooks can't run.
+      - run: npm install -g --ignore-scripts @usebruno/cli@4.4.0
+      - name: Run the Bruno collection against the running stack
+        working-directory: tests/sbapi_bruno_api_test_collection
+        run: bru run --env local
       - name: Show logs on failure
         if: failure()
         run: docker compose logs

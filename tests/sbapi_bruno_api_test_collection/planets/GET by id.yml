@@ -1,0 +1,36 @@
+info:
+  name: GET planets by id 1
+  type: http
+  seq: 4
+  tags:
+    - read
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/planets/1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the seeded row", function() {
+          expect(res.body.id).to.equal(1);
+          expect(res.body.name).to.equal("Planet Spaceball");
+        });
+
+        test("includes every response field", function() {
+          expect(res.body).to.have.all.keys(["id", "name", "ruler_id", "planet_type", "description", "government", "capital", "parody_of", "last_updated"]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

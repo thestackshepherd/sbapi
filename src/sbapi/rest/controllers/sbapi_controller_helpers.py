@@ -2,9 +2,10 @@
 Request parsing and error responses shared by every controller.
 """
 
-from flask import Flask, abort, json, jsonify, request
+from flask import Flask, Response, abort, json, jsonify, request
 from sqlalchemy.exc import DataError, IntegrityError
 from werkzeug.exceptions import HTTPException
+from werkzeug.wrappers import Response as WerkzeugResponse
 
 MAX_PAGE_SIZE = 100
 
@@ -80,7 +81,7 @@ def update_body(fields: dict[str, type]) -> dict:
     return body
 
 
-def found(row):
+def found[T](row: T | None) -> T:
     """Return the row, or abort with a 404 if there isn't one."""
     if row is None:
         abort(404, "not found")
@@ -91,7 +92,7 @@ def register_error_handlers(app: Flask) -> None:
     """Make every error a JSON body of the form {"error": "..."}."""
 
     @app.errorhandler(HTTPException)
-    def http_error(error: HTTPException):
+    def http_error(error: HTTPException) -> WerkzeugResponse:
         # Keep the original response so headers such as Allow survive.
         response = error.get_response()
         response.data = json.dumps({"error": error.description})
@@ -99,10 +100,10 @@ def register_error_handlers(app: Flask) -> None:
         return response
 
     @app.errorhandler(IntegrityError)
-    def integrity_error(_error: IntegrityError):
+    def integrity_error(_error: IntegrityError) -> tuple[Response, int]:
         message = "conflicts with existing data or breaks a database rule"
         return jsonify({"error": message}), 409
 
     @app.errorhandler(DataError)
-    def data_error(_error: DataError):
+    def data_error(_error: DataError) -> tuple[Response, int]:
         return jsonify({"error": "a value is too long or out of range"}), 400

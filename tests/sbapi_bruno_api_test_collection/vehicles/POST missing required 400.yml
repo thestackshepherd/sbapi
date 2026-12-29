@@ -1,0 +1,38 @@
+info:
+  name: POST vehicles without vehicle_name is 400
+  type: http
+  seq: 12
+  tags:
+    - error
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/vehicles"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 400", function() {
+          expect(res.status).to.equal(400);
+        });
+
+        test("returns a JSON error body", function() {
+          expect(res.body).to.have.property("error");
+          expect(res.body.error).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,42 @@
+info:
+  name: PATCH citations
+  type: http
+  seq: 8
+  tags:
+    - write
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/citations/{{citationId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "source_text": "Bruno test citation updated {{$timestamp}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("updates only the sent field", function() {
+          expect(res.body.id).to.equal(Number(bru.getVar("citationId")));
+          expect(res.body.source_text).to.be.a("string").and.not.empty;
+          expect(res.body).to.have.property("citation_number");
+          expect(res.body).to.have.property("character_id");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

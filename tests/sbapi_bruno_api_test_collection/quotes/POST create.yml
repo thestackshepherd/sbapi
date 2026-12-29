@@ -1,0 +1,50 @@
+info:
+  name: POST create quotes
+  type: http
+  seq: 6
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/quotes"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "quote_text": "Bruno test quote {{$timestamp}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("quoteId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+        test("returns the created row", function() {
+          expect(res.body).to.have.property("id");
+          expect(res.body).to.have.property("quote_text");
+          expect(res.body).to.have.property("character_id");
+          expect(res.body).to.have.property("source_url");
+          expect(res.body).to.have.property("last_updated");
+          expect(res.body.id).to.be.a("number");
+          expect(res.body.quote_text).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

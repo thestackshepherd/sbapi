@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Item
 from sbapi.core.services import ItemService
@@ -44,29 +44,29 @@ def serialize_item(item: Item) -> dict:
 
 
 @items_bp.get("")
-def list_items():
+def list_items() -> Response:
     rows = _service().list_items(**page_args())
     return jsonify([serialize_item(row) for row in rows])
 
 
 @items_bp.get("/<int:item_id>")
-def get_item(item_id: int):
+def get_item(item_id: int) -> Response:
     return jsonify(serialize_item(found(_service().get_item(item_id))))
 
 
 @items_bp.post("")
-def create_item():
+def create_item() -> tuple[Response, int]:
     body = create_body(ITEM_FIELDS, required=("item_name", "item_type"))
     return jsonify(serialize_item(_service().create_item(**body))), 201
 
 
 @items_bp.patch("/<int:item_id>")
-def update_item(item_id: int):
+def update_item(item_id: int) -> Response:
     changes = update_body(ITEM_FIELDS)
     return jsonify(serialize_item(found(_service().update_item(item_id, **changes))))
 
 
 @items_bp.delete("/<int:item_id>")
-def delete_item(item_id: int):
+def delete_item(item_id: int) -> tuple[str, int]:
     found(_service().delete_item(item_id))
     return "", 204

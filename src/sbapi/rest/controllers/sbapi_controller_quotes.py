@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Quote
 from sbapi.core.services import QuoteService
@@ -36,29 +36,29 @@ def serialize_quote(quote: Quote) -> dict:
 
 
 @quotes_bp.get("")
-def list_quotes():
+def list_quotes() -> Response:
     rows = _service().list_quotes(**page_args())
     return jsonify([serialize_quote(row) for row in rows])
 
 
 @quotes_bp.get("/<int:quote_id>")
-def get_quote(quote_id: int):
+def get_quote(quote_id: int) -> Response:
     return jsonify(serialize_quote(found(_service().get_quote(quote_id))))
 
 
 @quotes_bp.post("")
-def create_quote():
+def create_quote() -> tuple[Response, int]:
     body = create_body(QUOTE_FIELDS, required=("quote_text",))
     return jsonify(serialize_quote(_service().create_quote(**body))), 201
 
 
 @quotes_bp.patch("/<int:quote_id>")
-def update_quote(quote_id: int):
+def update_quote(quote_id: int) -> Response:
     changes = update_body(QUOTE_FIELDS)
     return jsonify(serialize_quote(found(_service().update_quote(quote_id, **changes))))
 
 
 @quotes_bp.delete("/<int:quote_id>")
-def delete_quote(quote_id: int):
+def delete_quote(quote_id: int) -> tuple[str, int]:
     found(_service().delete_quote(quote_id))
     return "", 204

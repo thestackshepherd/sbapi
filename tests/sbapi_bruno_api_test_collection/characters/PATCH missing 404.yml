@@ -1,0 +1,40 @@
+info:
+  name: PATCH missing characters is 404
+  type: http
+  seq: 13
+  tags:
+    - error
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/characters/999999"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "full_name": "Bruno Test Character Updated"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 404", function() {
+          expect(res.status).to.equal(404);
+        });
+
+        test("returns a JSON error body", function() {
+          expect(res.body).to.have.property("error");
+          expect(res.body.error).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

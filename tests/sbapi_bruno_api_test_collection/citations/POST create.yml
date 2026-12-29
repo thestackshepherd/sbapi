@@ -1,0 +1,59 @@
+info:
+  name: POST create citations
+  type: http
+  seq: 6
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/citations"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "citation_number": 9999,
+        "source_text": "Bruno test citation {{$timestamp}}",
+        "character_id": 1
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("citationId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+        test("returns the created row", function() {
+          expect(res.body).to.have.property("id");
+          expect(res.body).to.have.property("citation_number");
+          expect(res.body).to.have.property("source_text");
+          expect(res.body).to.have.property("source_url");
+          expect(res.body).to.have.property("character_id");
+          expect(res.body).to.have.property("planet_id");
+          expect(res.body).to.have.property("vehicle_id");
+          expect(res.body).to.have.property("item_id");
+          expect(res.body).to.have.property("actor_id");
+          expect(res.body).to.have.property("quote_id");
+          expect(res.body.id).to.be.a("number");
+          expect(res.body.citation_number).to.equal(9999);
+          expect(res.body.source_text).to.be.a("string").and.not.empty;
+          expect(res.body.character_id).to.equal(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

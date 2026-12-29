@@ -1,0 +1,51 @@
+info:
+  name: GET characters list
+  type: http
+  seq: 1
+  tags:
+    - read
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/characters"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns a JSON array", function() {
+          expect(res.body).to.be.an("array");
+        });
+
+        test("uses the default page size of 10 or fewer", function() {
+          expect(res.body.length).to.be.at.most(10);
+        });
+
+        test("rows include the expected fields", function() {
+          expect(res.body.length).to.be.above(0);
+          const row = res.body[0];
+          expect(row).to.have.property("id");
+          expect(row).to.have.property("character_name");
+          expect(row).to.have.property("full_name");
+          expect(row).to.have.property("species");
+          expect(row).to.have.property("gender");
+          expect(row).to.have.property("character_role");
+          expect(row).to.have.property("parody_of");
+          expect(row).to.have.property("homeworld_id");
+          expect(row).to.have.property("image_url");
+          expect(row).to.have.property("source_url");
+          expect(row).to.have.property("last_updated");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

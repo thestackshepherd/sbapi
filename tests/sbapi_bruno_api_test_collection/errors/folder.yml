@@ -1,0 +1,8 @@
+info:
+  name: Canonical errors
+  type: folder
+  seq: 12
+docs:
+  type: text/markdown
+  content: |-
+    Shared validation, conflict, and method checks that apply across the API.

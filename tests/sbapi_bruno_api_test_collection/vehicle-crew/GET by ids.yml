@@ -1,0 +1,33 @@
+info:
+  name: GET vehicle-crew by vehicle 1 and character 1
+  type: http
+  seq: 4
+  tags:
+    - read
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/vehicle-crew/1/1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns Lone Starr as Eagle 5 captain", function() {
+          expect(res.body.vehicle_id).to.equal(1);
+          expect(res.body.character_id).to.equal(1);
+          expect(res.body.crew_role).to.equal("Captain");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

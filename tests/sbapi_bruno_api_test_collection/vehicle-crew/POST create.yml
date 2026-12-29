@@ -1,0 +1,43 @@
+info:
+  name: POST create vehicle-crew
+  type: http
+  seq: 8
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/vehicle-crew"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle_id": {{crewVehicleId}},
+        "character_id": {{crewCharacterId}},
+        "crew_role": "pilot"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+        test("returns the created crew row", function() {
+          expect(res.body.vehicle_id).to.equal(Number(bru.getVar("crewVehicleId")));
+          expect(res.body.character_id).to.equal(Number(bru.getVar("crewCharacterId")));
+          expect(res.body.crew_role).to.equal("pilot");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

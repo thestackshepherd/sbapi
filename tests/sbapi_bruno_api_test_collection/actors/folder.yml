@@ -1,0 +1,8 @@
+info:
+  name: Actors
+  type: folder
+  seq: 2
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/actors`. Run the folder in order: create, read, patch, and delete a throwaway row.

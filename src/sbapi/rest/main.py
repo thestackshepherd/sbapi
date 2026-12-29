@@ -2,7 +2,7 @@
 Entry point for SBAPI.
 """
 
-from flask import Flask, jsonify
+from flask import Flask, Response, jsonify
 from sqlalchemy import text
 
 from sbapi.core.database.connection import SbapiDbConnection
@@ -47,7 +47,7 @@ def create_app(db: SbapiDbConnection | None = None) -> Flask:
     register_error_handlers(app)
 
     @app.get("/api/health")
-    def health():
+    def health() -> Response:
         with app.extensions["sbapidb_connection"].get_session() as session:
             session.execute(text("SELECT 1"))
         return jsonify({"status": "ok"})

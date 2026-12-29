@@ -1,0 +1,20 @@
+opencollection: 1.0.0
+
+info:
+  name: SBAPI
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+docs:
+  type: text/markdown
+  content: |-
+    Bruno collection for the Spaceballs API.
+
+    Select the `local` environment (`baseUrl` = `http://localhost:8080`) before running.
+
+    Read-only requests can be sent on their own. Each resource folder also contains a
+    create / get / patch / delete cycle that writes throwaway rows and then removes them.
+    Run those folders in sequence so the saved ids are available to later requests.

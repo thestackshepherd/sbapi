@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Character
 from sbapi.core.services import CharacterService
@@ -48,29 +48,29 @@ def serialize_character(character: Character) -> dict:
 
 
 @characters_bp.get("")
-def list_characters():
+def list_characters() -> Response:
     rows = _service().list_characters(**page_args())
     return jsonify([serialize_character(row) for row in rows])
 
 
 @characters_bp.get("/<int:character_id>")
-def get_character(character_id: int):
+def get_character(character_id: int) -> Response:
     return jsonify(serialize_character(found(_service().get_character(character_id))))
 
 
 @characters_bp.post("")
-def create_character():
+def create_character() -> tuple[Response, int]:
     body = create_body(CHARACTER_FIELDS, required=("character_name",))
     return jsonify(serialize_character(_service().create_character(**body))), 201
 
 
 @characters_bp.patch("/<int:character_id>")
-def update_character(character_id: int):
+def update_character(character_id: int) -> Response:
     changes = update_body(CHARACTER_FIELDS)
     return jsonify(serialize_character(found(_service().update_character(character_id, **changes))))
 
 
 @characters_bp.delete("/<int:character_id>")
-def delete_character(character_id: int):
+def delete_character(character_id: int) -> tuple[str, int]:
     found(_service().delete_character(character_id))
     return "", 204

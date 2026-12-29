@@ -1,0 +1,8 @@
+info:
+  name: Character actors
+  type: folder
+  seq: 10
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/character-actors`. Creates throwaway actor and character rows, links them, then deletes the leftovers.

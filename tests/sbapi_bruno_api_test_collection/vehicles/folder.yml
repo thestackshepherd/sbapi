@@ -1,0 +1,8 @@
+info:
+  name: Vehicles
+  type: folder
+  seq: 5
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/vehicles`. Run the folder in order: create, read, patch, and delete a throwaway row.

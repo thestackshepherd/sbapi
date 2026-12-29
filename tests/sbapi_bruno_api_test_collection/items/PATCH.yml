@@ -1,0 +1,41 @@
+info:
+  name: PATCH items
+  type: http
+  seq: 8
+  tags:
+    - write
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/items/{{itemId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "item_type": "artifact"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("updates only the sent field", function() {
+          expect(res.body.id).to.equal(Number(bru.getVar("itemId")));
+          expect(res.body.item_type).to.equal("artifact");
+          expect(res.body).to.have.property("item_name");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, Response, current_app, jsonify
 
 from sbapi.core.models import Vehicle, VehicleCrew
 from sbapi.core.services import VehicleService
@@ -42,30 +42,30 @@ def serialize_vehicle(vehicle: Vehicle) -> dict:
 
 
 @vehicles_bp.get("")
-def list_vehicles():
+def list_vehicles() -> Response:
     rows = _service().list_vehicles(**page_args())
     return jsonify([serialize_vehicle(row) for row in rows])
 
 
 @vehicles_bp.get("/<int:vehicle_id>")
-def get_vehicle(vehicle_id: int):
+def get_vehicle(vehicle_id: int) -> Response:
     return jsonify(serialize_vehicle(found(_service().get_vehicle(vehicle_id))))
 
 
 @vehicles_bp.post("")
-def create_vehicle():
+def create_vehicle() -> tuple[Response, int]:
     body = create_body(VEHICLE_FIELDS, required=("vehicle_name",))
     return jsonify(serialize_vehicle(_service().create_vehicle(**body))), 201
 
 
 @vehicles_bp.patch("/<int:vehicle_id>")
-def update_vehicle(vehicle_id: int):
+def update_vehicle(vehicle_id: int) -> Response:
     changes = update_body(VEHICLE_FIELDS)
     return jsonify(serialize_vehicle(found(_service().update_vehicle(vehicle_id, **changes))))
 
 
 @vehicles_bp.delete("/<int:vehicle_id>")
-def delete_vehicle(vehicle_id: int):
+def delete_vehicle(vehicle_id: int) -> tuple[str, int]:
     found(_service().delete_vehicle(vehicle_id))
     return "", 204
 
@@ -91,29 +91,29 @@ def serialize_vehicle_crew(vehicle_crew: VehicleCrew) -> dict:
 
 
 @vehicle_crew_bp.get("")
-def list_vehicle_crews():
+def list_vehicle_crews() -> Response:
     rows = _service().list_vehicle_crews(**page_args())
     return jsonify([serialize_vehicle_crew(row) for row in rows])
 
 
 @vehicle_crew_bp.get("/<int:vehicle_id>/<int:character_id>")
-def get_vehicle_crew(vehicle_id: int, character_id: int):
+def get_vehicle_crew(vehicle_id: int, character_id: int) -> Response:
     return jsonify(serialize_vehicle_crew(found(_service().get_vehicle_crew(vehicle_id, character_id))))
 
 
 @vehicle_crew_bp.post("")
-def create_vehicle_crew():
+def create_vehicle_crew() -> tuple[Response, int]:
     body = create_body(VEHICLE_CREW_FIELDS, required=("vehicle_id", "character_id"))
     return jsonify(serialize_vehicle_crew(_service().create_vehicle_crew(**body))), 201
 
 
 @vehicle_crew_bp.patch("/<int:vehicle_id>/<int:character_id>")
-def update_vehicle_crew(vehicle_id: int, character_id: int):
+def update_vehicle_crew(vehicle_id: int, character_id: int) -> Response:
     changes = update_body(VEHICLE_CREW_UPDATE_FIELDS)
     return jsonify(serialize_vehicle_crew(found(_service().update_vehicle_crew(vehicle_id, character_id, **changes))))
 
 
 @vehicle_crew_bp.delete("/<int:vehicle_id>/<int:character_id>")
-def delete_vehicle_crew(vehicle_id: int, character_id: int):
+def delete_vehicle_crew(vehicle_id: int, character_id: int) -> tuple[str, int]:
     found(_service().delete_vehicle_crew(vehicle_id, character_id))
     return "", 204

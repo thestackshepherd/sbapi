@@ -1,0 +1,53 @@
+info:
+  name: POST create vehicles
+  type: http
+  seq: 6
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/vehicles"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle_name": "Bruno Test Vehicle {{$timestamp}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("vehicleId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+        test("returns the created row", function() {
+          expect(res.body).to.have.property("id");
+          expect(res.body).to.have.property("vehicle_name");
+          expect(res.body).to.have.property("vehicle_type");
+          expect(res.body).to.have.property("description");
+          expect(res.body).to.have.property("parody_of");
+          expect(res.body).to.have.property("image_url");
+          expect(res.body).to.have.property("source_url");
+          expect(res.body).to.have.property("last_updated");
+          expect(res.body.id).to.be.a("number");
+          expect(res.body.vehicle_name).to.be.a("string").and.not.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
