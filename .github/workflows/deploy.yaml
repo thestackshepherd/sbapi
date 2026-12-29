@@ -1,0 +1,32 @@
+name: deploy
+
+# Stage 3 of the pipe. Runs only after build_test succeeds on a push to main.
+on:
+  workflow_run:
+    workflows: [build_test]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Deploy the exact commit that build_test checked.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # Placeholder until the AWS OIDC role exists.
+      - run: echo "Deploy not wired up yet."
