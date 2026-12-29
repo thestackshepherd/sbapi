@@ -9,11 +9,12 @@ COPY .python-version pyproject.toml uv.lock ./
 RUN python -m venv /opt/uv \
     && /opt/uv/bin/pip install --no-cache-dir 'uv>=0.12.3,<0.13' \
     && ln -s /opt/uv/bin/uv /usr/local/bin/uv
-RUN uv sync --frozen --no-dev --no-install-project
+# --no-build installs wheels only, so no package setup scripts run. sbapi itself
+# isn't installed (it has no wheel); Python finds it through PYTHONPATH.
+RUN uv sync --frozen --no-dev --no-install-project --no-build
 
-COPY README.md ./
 COPY src ./src
-RUN uv sync --frozen --no-dev
+ENV PYTHONPATH=/app/src
 
 EXPOSE 8080
 

@@ -28,7 +28,8 @@ services:
     build: &app-build
       context: .
       dockerfile: Dockerfile
-    command: ["uv", "run", "--no-sync", "populate"]
+    # sbapi isn't installed in the image, so call the module, not the `populate` script.
+    command: ["uv", "run", "--no-sync", "python", "-m", "sbapi.scripts.database_populate_main"]
     restart: "no"
     environment: &app-environment
       DATABASE_DRIVER: ${DATABASE_DRIVER:-postgresql+psycopg}
