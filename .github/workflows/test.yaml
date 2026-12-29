@@ -16,10 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv sync --locked --no-build
-      - run: uv run ruff check src --no-build
+      # --no-build refuses packages that would run setup scripts. sbapi itself has
+      # no wheel, so it isn't installed; pytest finds it through PYTHONPATH.
+      - run: uv sync --locked --no-build --no-install-project
+      - run: uv run --locked --no-build --no-sync ruff check src
       # Testcontainers starts its own Postgres using the runner's Docker.
-      - run: uv run pytest -q --no-build -vv
+      - run: uv run --locked --no-build --no-sync pytest -vv
+        env:
+          PYTHONPATH: src
 
   image:
     runs-on: ubuntu-latest
