@@ -1,12 +1,13 @@
 name: build_test
 
 # Stages 1 and 2 of the pipe: build -> test.
-# deploy.yaml runs after this succeeds on a push to main.
+# Runs on every branch push and on PRs. deploy.yaml runs after this succeeds
+# on a push to main only.
 on:
   pull_request:
   push:
     branches:
-      - main
+      - "**"
   workflow_dispatch:
 
 permissions:
