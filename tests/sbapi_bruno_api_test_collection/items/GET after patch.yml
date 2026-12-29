@@ -1,0 +1,31 @@
+info:
+  name: GET items after patch
+  type: http
+  seq: 9
+  tags:
+    - read
+    - write
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/items/{{itemId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("persists the patched field", function() {
+          expect(res.body.item_type).to.equal("artifact");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,8 @@
+info:
+  name: Health
+  type: folder
+  seq: 1
+docs:
+  type: text/markdown
+  content: |-
+    Liveness and `/api` prefix checks.

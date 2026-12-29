@@ -1,0 +1,31 @@
+info:
+  name: GET actor by id 30
+  type: http
+  seq: 6
+  tags:
+    - read
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/actors/30"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the seeded actor", function() {
+          expect(res.body.id).to.equal(30);
+          expect(res.body.actor_name).to.equal("Rudy DeLuca");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

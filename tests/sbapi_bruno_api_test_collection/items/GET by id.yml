@@ -1,0 +1,37 @@
+info:
+  name: GET items by id 1
+  type: http
+  seq: 4
+  tags:
+    - read
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/items/1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the seeded row", function() {
+          expect(res.body.id).to.equal(1);
+          expect(res.body.item_name).to.equal("The Schwartz");
+          expect(res.body.item_type).to.equal("other");
+        });
+
+        test("includes every response field", function() {
+          expect(res.body).to.have.all.keys(["id", "item_name", "item_type", "description", "parody_of", "owner_character_id", "image_url", "source_url", "last_updated"]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

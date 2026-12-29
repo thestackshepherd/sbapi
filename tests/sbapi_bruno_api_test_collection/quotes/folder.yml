@@ -1,0 +1,8 @@
+info:
+  name: Quotes
+  type: folder
+  seq: 7
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/quotes`. Run the folder in order: create, read, patch, and delete a throwaway row.

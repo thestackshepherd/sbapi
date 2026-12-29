@@ -1,0 +1,31 @@
+info:
+  name: GET character-actors by id 15
+  type: http
+  seq: 5
+  tags:
+    - read
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/character-actors/15"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the seeded link row", function() {
+          expect(res.body.id).to.equal(15);
+          expect(res.body).to.have.all.keys("id", "character_id", "actor_id", "credit_type", "notes");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

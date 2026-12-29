@@ -1,0 +1,35 @@
+info:
+  name: GET vehicle-crew list with limit=1
+  type: http
+  seq: 2
+  tags:
+    - read
+    - pagination
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/vehicle-crew?limit=1"
+  auth: inherit
+  params:
+    - name: limit
+      value: "1"
+      type: query
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns exactly one row", function() {
+          expect(res.body).to.be.an("array").with.lengthOf(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

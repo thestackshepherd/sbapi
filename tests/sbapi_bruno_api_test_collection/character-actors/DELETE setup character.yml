@@ -1,0 +1,26 @@
+info:
+  name: DELETE setup character for character-actors
+  type: http
+  seq: 14
+  tags:
+    - write
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/characters/{{linkCharacterId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 204", function() {
+          expect(res.status).to.equal(204);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

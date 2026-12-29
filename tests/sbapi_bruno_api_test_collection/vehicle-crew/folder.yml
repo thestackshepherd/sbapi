@@ -1,0 +1,8 @@
+info:
+  name: Vehicle crew
+  type: folder
+  seq: 11
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/vehicle-crew`. Rows are addressed by `/<vehicle_id>/<character_id>`. Creates throwaway vehicle and character rows, then deletes the leftovers.

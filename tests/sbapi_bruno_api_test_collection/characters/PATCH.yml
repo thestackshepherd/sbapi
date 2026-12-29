@@ -1,0 +1,41 @@
+info:
+  name: PATCH characters
+  type: http
+  seq: 8
+  tags:
+    - write
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/characters/{{characterId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "full_name": "Bruno Test Character Updated"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("updates only the sent field", function() {
+          expect(res.body.id).to.equal(Number(bru.getVar("characterId")));
+          expect(res.body.full_name).to.equal("Bruno Test Character Updated");
+          expect(res.body).to.have.property("species");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

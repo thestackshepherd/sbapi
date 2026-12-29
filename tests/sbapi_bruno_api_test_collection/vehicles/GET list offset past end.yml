@@ -1,0 +1,35 @@
+info:
+  name: GET vehicles list with offset past the end
+  type: http
+  seq: 3
+  tags:
+    - read
+    - pagination
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/vehicles?offset=10000"
+  auth: inherit
+  params:
+    - name: offset
+      value: "10000"
+      type: query
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns an empty page", function() {
+          expect(res.body).to.be.an("array").that.is.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

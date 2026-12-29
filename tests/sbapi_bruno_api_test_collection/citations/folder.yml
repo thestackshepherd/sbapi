@@ -1,0 +1,8 @@
+info:
+  name: Citations
+  type: folder
+  seq: 9
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/citations`. Run the folder in order: create, read, patch, and delete a throwaway row.

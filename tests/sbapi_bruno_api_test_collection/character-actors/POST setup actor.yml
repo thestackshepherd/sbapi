@@ -1,0 +1,40 @@
+info:
+  name: POST setup actor for character-actors
+  type: http
+  seq: 7
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/actors"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "actor_name": "Bruno Link Actor {{$timestamp}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("linkActorId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

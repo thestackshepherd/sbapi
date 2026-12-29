@@ -23,7 +23,7 @@ jobs:
 
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       # Fails if any container doesn't become healthy.
@@ -33,6 +33,13 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-all-errors localhost:8080/api/health
           # --exit-status fails the step if populate loaded nothing.
           curl --fail --silent --show-error localhost:8080/api/characters | jq --exit-status 'length > 0'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @usebruno/cli
+      - name: Run the Bruno collection against the running stack
+        working-directory: tests/sbapi_bruno_api_test_collection
+        run: bru run --env local
       - name: Show logs on failure
         if: failure()
         run: docker compose logs

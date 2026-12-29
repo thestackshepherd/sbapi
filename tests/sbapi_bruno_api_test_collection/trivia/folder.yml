@@ -1,0 +1,8 @@
+info:
+  name: Trivia
+  type: folder
+  seq: 8
+docs:
+  type: text/markdown
+  content: |-
+    CRUD coverage for `/api/trivia`. Run the folder in order: create, read, patch, and delete a throwaway row.

@@ -1,0 +1,41 @@
+info:
+  name: PATCH vehicle-crew
+  type: http
+  seq: 10
+  tags:
+    - write
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/vehicle-crew/{{crewVehicleId}}/{{crewCharacterId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "crew_role": "gunner"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("updates crew_role and leaves the ids unchanged", function() {
+          expect(res.body.crew_role).to.equal("gunner");
+          expect(res.body.vehicle_id).to.equal(Number(bru.getVar("crewVehicleId")));
+          expect(res.body.character_id).to.equal(Number(bru.getVar("crewCharacterId")));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

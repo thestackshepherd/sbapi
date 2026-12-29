@@ -1,0 +1,41 @@
+info:
+  name: PATCH vehicles
+  type: http
+  seq: 8
+  tags:
+    - write
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/vehicles/{{vehicleId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "vehicle_type": "spaceship"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("updates only the sent field", function() {
+          expect(res.body.id).to.equal(Number(bru.getVar("vehicleId")));
+          expect(res.body.vehicle_type).to.equal("spaceship");
+          expect(res.body).to.have.property("vehicle_name");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

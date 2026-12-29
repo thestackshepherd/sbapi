@@ -1,0 +1,36 @@
+info:
+  name: GET trivia by id 1
+  type: http
+  seq: 4
+  tags:
+    - read
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/trivia/1"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the seeded row", function() {
+          expect(res.body.id).to.equal(1);
+          expect(res.body.vehicle_id).to.equal(1);
+        });
+
+        test("includes every response field", function() {
+          expect(res.body).to.have.all.keys(["id", "trivia_kind", "trivia_text", "character_id", "planet_id", "vehicle_id", "item_id", "actor_id"]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

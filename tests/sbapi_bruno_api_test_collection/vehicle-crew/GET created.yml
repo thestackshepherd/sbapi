@@ -1,0 +1,32 @@
+info:
+  name: GET created vehicle-crew
+  type: http
+  seq: 9
+  tags:
+    - read
+    - write
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/vehicle-crew/{{crewVehicleId}}/{{crewCharacterId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+        test("returns the created crew row", function() {
+          expect(res.body.vehicle_id).to.equal(Number(bru.getVar("crewVehicleId")));
+          expect(res.body.character_id).to.equal(Number(bru.getVar("crewCharacterId")));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

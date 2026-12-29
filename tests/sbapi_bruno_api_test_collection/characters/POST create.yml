@@ -1,0 +1,58 @@
+info:
+  name: POST create characters
+  type: http
+  seq: 6
+  tags:
+    - write
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/characters"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "character_name": "Bruno Test Character {{$timestamp}}",
+        "species": "Mawg"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("characterId", res.body.id);
+        }
+    - type: tests
+      code: |-
+        test("status is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+        test("returns the created row", function() {
+          expect(res.body).to.have.property("id");
+          expect(res.body).to.have.property("character_name");
+          expect(res.body).to.have.property("full_name");
+          expect(res.body).to.have.property("species");
+          expect(res.body).to.have.property("gender");
+          expect(res.body).to.have.property("character_role");
+          expect(res.body).to.have.property("parody_of");
+          expect(res.body).to.have.property("homeworld_id");
+          expect(res.body).to.have.property("image_url");
+          expect(res.body).to.have.property("source_url");
+          expect(res.body).to.have.property("last_updated");
+          expect(res.body.id).to.be.a("number");
+          expect(res.body.character_name).to.be.a("string").and.not.empty;
+          expect(res.body.species).to.equal("Mawg");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
